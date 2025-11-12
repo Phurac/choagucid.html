@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Kiểm Tra: 50 Câu Nhận Biết về Chuyển Hóa Glucid</title>
+    <style>
+        /* --- Cài đặt cơ bản và màu sắc --- */
+        :root {
+            --primary-color: #007bff;
+            --primary-hover: #0056b3;
+            --success-color: #28a745;
+            --error-color: #dc3545;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #343a40;
+            --level-nhanbiet: #17a2b8; /* Nhận biết */
+            --explanation-bg: #e0f7fa; 
+            --explanation-text: #006064;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: var(--card-bg);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 25px;
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 10px;
+        }
+        
+        h2 {
+            font-size: 1.1em;
+            color: #6c757d;
+            margin-top: 5px;
+            margin-bottom: 15px;
+        }
+
+        /* --- Định dạng Thẻ Câu Hỏi (Question Card) --- */
+        .question-card {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+        .question-text {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #495057;
+            word-wrap: break-word;
+        }
+        
+        .question-level {
+            font-style: italic;
+            font-size: 0.85em;
+            margin-bottom: 5px;
+            color: var(--level-nhanbiet);
+        }
+
+        /* --- Định dạng Đáp án (Options) --- */
+        .options label {
+            display: block;
+            margin: 8px 0;
+            padding: 10px;
+            background-color: #f1f1f1;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            border: 1px solid transparent;
+            word-wrap: break-word;
+        }
+
+        .options label:hover {
+            background-color: #e2e6ea;
+        }
+
+        input[type="radio"] {
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+
+        /* --- Hiệu ứng Chấm điểm --- */
+        .selected-correct {
+            background-color: var(--success-color) !important;
+            color: white;
+            border-color: var(--success-color) !important;
+        }
+
+        .selected-incorrect {
+            background-color: var(--error-color) !important;
+            color: white;
+            border-color: var(--error-color) !important;
+        }
+
+        .unselected-correct {
+            background-color: #d4edda; 
+            border: 2px dashed var(--success-color);
+            color: var(--success-color);
+        }
+
+        .question-card.incorrect-card {
+            border: 1px solid var(--error-color);
+            box-shadow: 0 0 5px rgba(220, 53, 69, 0.5);
+        }
+
+        .question-card.correct-card {
+            border: 1px solid var(--success-color);
+        }
+
+        /* --- Định dạng Giải thích (Explanation) --- */
+        .explanation {
+            margin-top: 15px;
+            padding: 15px;
+            border-left: 5px solid var(--explanation-text);
+            background-color: var(--explanation-bg);
+            color: var(--explanation-text);
+            border-radius: 4px;
+            font-style: italic;
+            font-size: 0.9em;
+            display: none; 
+            word-wrap: break-word;
+        }
+
+        .explanation strong {
+            font-style: normal;
+        }
+
+        /* --- Định dạng Nút (Buttons) --- */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            font-size: 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+            font-weight: bold;
+            flex-grow: 1;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-submit {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-redo {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .btn-redo:hover {
+            background-color: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        /* --- Kết quả Tổng quát --- */
+        #result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            display: none;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📝 Bài Kiểm Tra: 50 Câu Nhận Biết về Chuyển Hóa Glucid</h1>
+    <h2>Mức độ: Nhận biết (Dựa trên tài liệu 'Chuyển hóa Glucid')</h2>
+
+    <form id="quizForm">
+        </form>
+
+    <div class="controls">
+        <button type="button" class="btn btn-submit" onclick="scoreQuiz()">Nộp Bài & Chấm Điểm</button>
+        <button type="button" class="btn btn-redo" onclick="resetQuiz()">Làm Lại</button>
+    </div>
+
+    <div id="result"></div>
+</div>
+
+<script>
+    // --- KHỐI DỮ LIỆU CÂU HỎI (50 CÂU NHẬN BIẾT) ---
+    // Đáp án: 0=A, 1=B, 2=C, 3=D
+    // color: 1 (luôn là nhận biết)
+    const quizData = [
+        // --- TIÊU HÓA & HẤP THU (10 câu) ---
+        {
+            q: "Nhu cầu Glucid ở người trưởng thành trong 24 giờ là khoảng bao nhiêu?",
+            a: ["100-200 g", "300-500 g", "500-700 g", "700-900 g"],
+            c: 1, 
+            exp: "Nhu cầu Glucid ở người trưởng thành là 300-500g/24 giờ.",
+            color: 1
+        },
+        {
+            q: "Glucid được cơ thể tiêu hóa nhờ tác dụng của loại enzym nào?",
+            a: ["Enzym oxy hóa khử", "Enzym thủy phân", "Enzym transferase", "Enzym lyase"],
+            c: 1,
+            exp: "Glucid được tiêu hóa nhờ các enzym thủy phân (Hydrolyase) trong ống tiêu hóa.",
+            color: 1
+        },
+        {
+            q: "Enzym Amylase nước bọt hoạt động tốt nhất trong môi trường pH nào?",
+            a: ["pH acid (1.5 - 2.5)", "pH trung tính (6.7 - 7.0)", "pH kiềm nhẹ (8.0 - 8.5)", "pH kiềm mạnh (9.0 - 10.0)"],
+            c: 1,
+            exp: "Amylase nước bọt có pH tối ưu là 6.7-7.0 (trung tính).",
+            color: 1
+        },
+        {
+            q: "Sản phẩm thủy phân cuối cùng chủ yếu của Glucid thức ăn là gì?",
+            a: ["Disaccarid", "Polysaccarid", "Monosaccarid", "Triose"],
+            c: 2,
+            exp: "Sản phẩm cuối cùng là các monosaccarid (chủ yếu là Glucose, Fructose, Galactose).",
+            color: 1
+        },
+        {
+            q: "Quá trình tiêu hóa Glucid xảy ra chủ yếu ở đâu (chiếm khoảng 90%)?",
+            a: ["Khoang miệng", "Dạ dày", "Tá tràng và ruột non", "Đại tràng"],
+            c: 2,
+            exp: "Quá trình tiêu hóa Glucid xảy ra chủ yếu ở tá tràng và ruột non.",
+            color: 1
+        },
+        {
+            q: "Enzym nào thủy phân liên kết 1,6- $\\alpha$-glucosid ở điểm phân nhánh của tinh bột/glycogen?",
+            a: ["Amylase nước bọt", "Amylase tụy", "Isomaltase", "Lactase"],
+            c: 2,
+            exp: "Isomaltase là enzym thủy phân liên kết 1,6-$\\alpha$-glucosid.",
+            color: 1
+        },
+        {
+            q: "Monosaccarid nào có tốc độ hấp thu nhanh nhất (giá trị 110 so với Glucose là 100)?",
+            a: ["Glucose", "Fructose", "Galactose", "Mannose"],
+            c: 2,
+            exp: "Galactose có tốc độ hấp thu nhanh nhất là 110.",
+            color: 1
+        },
+        {
+            q: "Glucose và Galactose được vận chuyển qua màng ruột theo cơ chế nào?",
+            a: ["Khuếch tán thụ động", "Thẩm thấu", "Vận chuyển tích cực", "Ẩm bào"],
+            c: 2,
+            exp: "Glucose và Galactose được hấp thu bằng cơ chế vận chuyển tích cực (đồng vận chuyển $\\text{Na}^{+}$).",
+            color: 1
+        },
+        {
+            q: "Cơ chế hấp thu Fructose qua màng tế bào ruột chủ yếu là gì?",
+            a: ["Vận chuyển tích cực", "Khuếch tán có gia tốc", "Đồng vận chuyển $\\text{K}^{+}$", "Trao đổi $\\text{Cl}^{-}$"],
+            c: 1,
+            exp: "Fructose được hấp thu chủ yếu bằng khuếch tán có gia tốc qua chất mang GLUT5.",
+            color: 1
+        },
+        {
+            q: "Sau khi được hấp thu, các monosaccarid được vận chuyển đến cơ quan nào đầu tiên?",
+            a: ["Thận", "Não", "Gan", "Cơ"],
+            c: 2,
+            exp: "Các monosaccarid được vận chuyển đến gan qua tĩnh mạch cửa.",
+            color: 1
+        },
+        // --- CHUYỂN HÓA GLUCOSE (20 câu) ---
+        {
+            q: "Enzym nào xúc tác phản ứng phosphoryl hóa Glucose thành Glucose-6-phosphat (G6P) ở hầu hết các mô?",
+            a: ["Glucose-6-phosphatase", "Phosphoglucoisomerase", "Hexokinase", "Glucokinase"],
+            c: 2,
+            exp: "Hexokinase là enzym phosphoryl hóa glucose thành G6P ở hầu hết các mô.",
+            color: 1
+        },
+        {
+            q: "Enzym Glucokinase (có ở Gan) có đặc điểm gì khác so với Hexokinase ở các mô khác?",
+            a: ["Ái lực với Glucose rất cao", "Ái lực với Glucose thấp", "Bị ức chế bởi G6P", "Không cần $\\text{ATP}$"],
+            c: 1,
+            exp: "Glucokinase có ái lực thấp với glucose và không bị ức chế bởi G6P.",
+            color: 1
+        },
+        {
+            q: "Giai đoạn đầu tiên của thoái hóa Glucose theo con đường đường phân là gì?",
+            a: ["Oxy hóa Glucose", "Tổng hợp Glucogen", "Phosphoryl hóa Glucose", "Khử Glucose"],
+            c: 2,
+            exp: "Giai đoạn đầu tiên của đường phân là phản ứng phosphoryl hóa glucose.",
+            color: 1
+        },
+        {
+            q: "Sản phẩm cuối cùng của đường phân trong điều kiện kỵ khí (yếm khí) là gì?",
+            a: ["Acetyl CoA", "Acid Pyruvic", "Acid Lactic", "Acid Citric"],
+            c: 2,
+            exp: "Trong điều kiện kỵ khí, acid Pyruvic được khử thành acid Lactic.",
+            color: 1
+        },
+        {
+            q: "Phản ứng chuyển acid Pyruvic thành Acid Lactic được xúc tác bởi enzym nào?",
+            a: ["Pyruvat Kinase", "Lactat Dehydrogenase", "Enolase", "Pyruvat Carboxylase"],
+            c: 1,
+            exp: "Lactat Dehydrogenase (LDH) xúc tác cho phản ứng tạo Lactic.",
+            color: 1
+        },
+        {
+            q: "Sản phẩm cuối cùng của thoái hóa Glucose trong điều kiện ái khí (hiếu khí) là gì?",
+            a: ["Acid Lactic", "Acetyl CoA", "Acid Succinic", "Acid Pyruvic"],
+            c: 3,
+            exp: "Trong điều kiện ái khí, sản phẩm cuối cùng là acid Pyruvic.",
+            color: 1
+        },
+        {
+            q: "Enzym xúc tác phản ứng then chốt, không thuận nghịch trong đường phân là gì?",
+            a: ["Phosphoglucoisomerase", "Phosphofructokinase (PFK-1)", "Aldolase", "Hexokinase"],
+            c: 1,
+            exp: "Phosphofructokinase (PFK-1) là enzym then chốt, không thuận nghịch.",
+            color: 1
+        },
+        {
+            q: "Con đường Hexose Monophosphat (HMP) còn được gọi là gì?",
+            a: ["Chu trình Citrat", "Chu trình Uronic", "Con đường Pentose Phosphat", "Con đường Cori"],
+            c: 2,
+            exp: "Con đường HMP còn được gọi là con đường Pentose Phosphat.",
+            color: 1
+        },
+        {
+            q: "Sản phẩm quan trọng nhất của con đường Hexose Monophosphat là gì?",
+            a: ["ATP và $\\text{FADH}_2$", "Ribose-5-phosphat và $\\text{NADPH}$", "Acid Pyruvic và $\\text{NADH}$", "Acid Lactic và $\\text{NAD}^{+}$"],
+            c: 1,
+            exp: "Sản phẩm chính là Ribose-5-phosphat (cho tổng hợp acid nucleic) và $\\text{NADPH}$ (chất khử).",
+            color: 1
+        },
+        {
+            q: "Sản phẩm $\\text{NADPH}$ của con đường Pentose Phosphat có vai trò chủ yếu trong phản ứng nào?",
+            a: ["Cung cấp năng lượng", "Tổng hợp Acid béo và Steroid", "Tạo liên kết peptide", "Vận chuyển Oxy"],
+            c: 1,
+            exp: " $\\text{NADPH}$ cần cho các phản ứng tổng hợp khử như tổng hợp Acid béo và Steroid.",
+            color: 1
+        },
+        {
+            q: "Enzym nào đóng vai trò điều hòa chính trong con đường Pentose Phosphat?",
+            a: ["Transketolase", "Transaldolase", "Glucose-6-phosphat Dehydrogenase (G6PD)", "Hexokinase"],
+            c: 2,
+            exp: "Glucose-6-phosphat Dehydrogenase (G6PD) là enzym điều hòa chính.",
+            color: 1
+        },
+        {
+            q: "Sản phẩm cuối cùng của sự oxy hóa Pyruvat trong ty thể là gì?",
+            a: ["Acid Lactic", "Acid Citric", "Acetyl $\\text{CoA}$", "Acid Oxaloacetic"],
+            c: 2,
+            exp: "Pyruvat được oxy hóa khử carboxyl thành Acetyl $\\text{CoA}$ để đi vào chu trình Krebs.",
+            color: 1
+        },
+        {
+            q: "Quá trình thoái hóa Glucose từ Pyruvat thành $\\text{CO}_2$ và $\\text{H}_2\text{O}$ xảy ra chủ yếu ở đâu trong tế bào?",
+            a: ["Bào tương", "Mạng lưới nội chất", "Ty thể", "Nhân"],
+            c: 2,
+            exp: "Chu trình Krebs và chuỗi hô hấp tế bào xảy ra ở Ty thể.",
+            color: 1
+        },
+        {
+            q: "Enzym xúc tác cho phản ứng chuyển G6P thành Glucose (thoát khỏi tế bào Gan) là gì?",
+            a: ["Phosphoglucomutase", "Glucose-6-phosphatase", "Hexokinase", "Phosphofructokinase"],
+            c: 1,
+            exp: "Glucose-6-phosphatase là enzym thủy phân G6P thành Glucose.",
+            color: 1
+        },
+        {
+            q: "Glucose-6-phosphatase chỉ có mặt ở những cơ quan nào?",
+            a: ["Cơ và Não", "Gan, Thận và Ruột", "Mô mỡ và Tim", "Hồng cầu và Lách"],
+            c: 1,
+            exp: "G6Pase chỉ có ở Gan, Thận, Ruột, cho phép glucose thoát ra máu.",
+            color: 1
+        },
+        {
+            q: "Sản phẩm của chu trình Cori (chu trình Glucose-Lactat) là gì?",
+            a: ["Glucose tạo ra ở Cơ", "Lactat tạo ra ở Gan", "Glucose tạo ra ở Gan từ Lactat", "Acetyl $\\text{CoA}$ tạo ra ở Gan"],
+            c: 2,
+            exp: "Chu trình Cori là quá trình tạo Glucose ở Gan từ Lactat của Cơ.",
+            color: 1
+        },
+        {
+            q: "Trong điều kiện thiếu vitamin $\\text{B}_1$ (Thiamin), chất nào sau đây bị ứ đọng nhiều trong máu?",
+            a: ["Acid Lactic", "Acetyl $\\text{CoA}$", "Acid Pyruvic", "Acid Succinic"],
+            c: 2,
+            exp: "Thiếu $\\text{B}_1$ làm ức chế Pyruvat dehydrogenase, gây ứ đọng Acid Pyruvic.",
+            color: 1
+        },
+        {
+            q: "Con đường Uronic có vai trò chủ yếu trong việc tổng hợp chất nào sau đây?",
+            a: ["Vitamin $\\text{C}$", "Glucuronic acid và Proteoglycan", "Chất béo trung tính", "Acid amin không thay thế"],
+            c: 1,
+            exp: "Con đường Uronic tạo Glucuronic acid (cho Proteoglycan và liên hợp chất độc) và Vitamin $\\text{C}$ (ở động vật).",
+            color: 1
+        },
+        {
+            q: "Tế bào nào của cơ thể gần như chỉ sử dụng Glucose để cung cấp năng lượng?",
+            a: ["Tế bào gan", "Tế bào cơ", "Tế bào não và hồng cầu", "Tế bào mô mỡ"],
+            c: 2,
+            exp: "Tế bào não và hồng cầu gần như chỉ sử dụng glucose.",
+            color: 1
+        },
+        {
+            q: "Chất nào sau đây là cơ chất cho quá trình tạo Glucose mới (tân tạo đường)?",
+            a: ["Acid béo", "Glycerin, Lactat, Acid amin", "Ketone", "Axit nucleic"],
+            c: 1,
+            exp: "Glycerin, Lactat và các Acid amin sinh đường là cơ chất cho tân tạo đường.",
+            color: 1
+        },
+        // --- CHUYỂN HÓA GLYCOGEN (10 câu) ---
+        {
+            q: "Glycogen được dự trữ chủ yếu ở hai cơ quan nào của cơ thể?",
+            a: ["Thận và Lách", "Tim và Mạch máu", "Gan và Cơ", "Mô mỡ và Da"],
+            c: 2,
+            exp: "Glycogen là dạng dự trữ glucid chủ yếu ở Gan và Cơ.",
+            color: 1
+        },
+        {
+            q: "Quá trình tổng hợp Glycogen được gọi là gì?",
+            a: ["Đường phân (Glycolysis)", "Tân tạo đường (Gluconeogenesis)", "Tạo Glycogen (Glycogenesis)", "Thoái hóa Glycogen (Glycogenolysis)"],
+            c: 2,
+            exp: "Tổng hợp Glycogen được gọi là Tạo Glycogen (Glycogenesis).",
+            color: 1
+        },
+        {
+            q: "Phân tử hoạt hóa nào là tiền chất trực tiếp cho sự tổng hợp Glycogen?",
+            a: ["Glucose-6-phosphat", "Glucose-1-phosphat", "UDP-Glucose", "Pyruvat"],
+            c: 2,
+            exp: "UDP-Glucose là tiền chất hoạt hóa cho enzym Glycogen Synthase.",
+            color: 1
+        },
+        {
+            q: "Enzym nào tạo ra liên kết 1,4-$\\alpha$-glucosid trong quá trình tổng hợp Glycogen?",
+            a: ["Glycogen Phosphorylase", "Glycogen Synthase", "Transglucosidase", "Debranching Enzym"],
+            c: 1,
+            exp: "Glycogen Synthase (Glycogen tổng hợp) tạo liên kết 1,4-$\\alpha$-glucosid.",
+            color: 1
+        },
+        {
+            q: "Enzym nào tạo ra liên kết 1,6-$\\alpha$-glucosid (tạo nhánh) trong quá trình tổng hợp Glycogen?",
+            a: ["Enzym tạo nhánh (Branching Enzym)", "Glycogen Synthase", "Debranching Enzym", "Phosphoglucomutase"],
+            c: 0,
+            exp: "Enzym tạo nhánh (Amylo-$\\alpha$ (1-4) $\\to$ (1-6) Transglucosidase) tạo liên kết 1,6- $\\alpha$-glucosid.",
+            color: 1
+        },
+        {
+            q: "Sản phẩm thoái hóa Glycogen ở Cơ là gì?",
+            a: ["Glucose", "Glucose-6-phosphat", "Glucose-1-phosphat", "Acid Pyruvic"],
+            c: 1,
+            exp: "Sản phẩm chính của thoái hóa glycogen ở Cơ là Glucose-6-phosphat (sau khi chuyển từ G1P).",
+            color: 1
+        },
+        {
+            q: "Quá trình thoái hóa Glycogen được gọi là gì?",
+            a: ["Đường phân", "Tân tạo đường", "Tạo Glycogen", "Thoái hóa Glycogen (Glycogenolysis)"],
+            c: 3,
+            exp: "Quá trình thoái hóa Glycogen được gọi là Glycogenolysis.",
+            color: 1
+        },
+        {
+            q: "Enzym nào xúc tác phản ứng cắt liên kết 1,4-$\\alpha$-glucosid trong thoái hóa Glycogen?",
+            a: ["Glycogen Phosphorylase", "Glycogen Synthase", "Amylase", "Glucose-6-phosphatase"],
+            c: 0,
+            exp: "Glycogen Phosphorylase xúc tác cắt liên kết 1,4- $\\alpha$-glucosid.",
+            color: 1
+        },
+        {
+            q: "Sản phẩm cuối cùng của thoái hóa Glycogen ở Gan (thoát ra máu) là gì?",
+            a: ["Glucose-6-phosphat", "Acid Pyruvic", "Glucose", "UDP-Glucose"],
+            c: 2,
+            exp: "Gan có G6Pase nên sản phẩm cuối cùng là Glucose, thoát ra máu.",
+            color: 1
+        },
+        {
+            q: "Enzym nào cần thiết để cắt liên kết 1,6-$\\alpha$-glucosid trong thoái hóa Glycogen?",
+            a: ["Glycogen Phosphorylase", "Enzym tạo nhánh", "Enzym tách nhánh (Debranching Enzym)", "Amylase"],
+            c: 2,
+            exp: "Enzym tách nhánh (Amylo-1,6-glucosidase) cắt liên kết 1,6- $\\alpha$-glucosid.",
+            color: 1
+        },
+        // --- ĐIỀU HÒA VÀ BỆNH LÝ (10 câu) ---
+        {
+            q: "Hormon nào sau đây có tác dụng làm hạ đường huyết?",
+            a: ["Glucagon", "Adrenalin", "Insulin", "Cortisol"],
+            c: 2,
+            exp: "Insulin là hormon duy nhất làm hạ đường huyết.",
+            color: 1
+        },
+        {
+            q: "Hormon nào sau đây có tác dụng làm tăng đường huyết (trừ Insulin)?",
+            a: ["Glucagon và Adrenalin", "Thyroxin", "Aldosteron", "Prostaglandin"],
+            c: 0,
+            exp: "Glucagon, Adrenalin, Cortisol là các hormon làm tăng đường huyết.",
+            color: 1
+        },
+        {
+            q: "Tăng nồng độ $\\text{ATP}$ trong tế bào có tác dụng gì đối với con đường đường phân?",
+            a: ["Kích thích PFK-1", "Ức chế PFK-1", "Kích thích Glucokinase", "Không ảnh hưởng"],
+            c: 1,
+            exp: " $\\text{ATP}$ là chất ức chế dị lập thể mạnh nhất của Phosphofructokinase (PFK-1).",
+            color: 1
+        },
+        {
+            q: "Chất nào sau đây là chất hoạt hóa mạnh nhất của Phosphofructokinase (PFK-1)?",
+            a: ["Glucose", "Acetyl $\\text{CoA}$", "Fructose 2,6-diphosphat", "Acid béo"],
+            c: 2,
+            exp: "Fructose 2,6-diphosphat là chất hoạt hóa dị lập thể mạnh nhất của PFK-1.",
+            color: 1
+        },
+        {
+            q: "Trong bệnh đái tháo đường, chất nào sau đây xuất hiện trong nước tiểu?",
+            a: ["Acid Uric", "Protein", "Glucose (Glucose niệu)", "Lipid"],
+            c: 2,
+            exp: "Đặc trưng của đái tháo đường là tăng Glucose máu và xuất hiện Glucose niệu.",
+            color: 1
+        },
+        {
+            q: "Bệnh ứ đọng Glycogen Typ I (Bệnh Gierke) là do thiếu hụt enzym nào?",
+            a: ["Glycogen Synthase", "Glycogen Phosphorylase", "Glucose-6-phosphatase", "Enzym tách nhánh"],
+            c: 2,
+            exp: "Bệnh Gierke do thiếu Glucose-6-phosphatase (G6Pase).",
+            color: 1
+        },
+        {
+            q: "Triệu chứng lâm sàng nào KHÔNG phải là đặc điểm của bệnh ứ đọng Glycogen Typ I (Gierke)?",
+            a: ["Gan to", "Giảm Glucose máu", "Tăng Glycogen có cấu trúc bình thường ở Gan", "Thừa Glycogen ở cơ (Cơ to)"],
+            c: 3,
+            exp: "Bệnh Gierke chủ yếu ảnh hưởng đến Gan, không phải là thừa glycogen ở cơ.",
+            color: 1
+        },
+        {
+            q: "Bệnh Galactose máu cổ điển là do thiếu hụt enzym nào?",
+            a: ["Galactokinase", "Glucose-6-phosphatase", "Galactose-1-phosphat uridyl transferase", "Lactase"],
+            c: 2,
+            exp: "Bệnh Galactose máu cổ điển do thiếu Galactose-1-phosphat uridyl transferase.",
+            color: 1
+        },
+        {
+            q: "Trong bệnh Galactose máu, chất nào sau đây bị ứ đọng gây nhiễm độc cho cơ thể?",
+            a: ["Galactose", "Galactose-1-phosphat", "Glucose-1-phosphat", "Lactate"],
+            c: 1,
+            exp: "Thiếu enzym chuyển hóa khiến Galactose-1-phosphat bị ứ lại và gây nhiễm độc.",
+            color: 1
+        },
+        {
+            q: "Sự giảm $\\text{NADPH}$ trong hồng cầu do thiếu G6PD dẫn đến hậu quả gì?",
+            a: ["Tăng tổng hợp $\\text{DNA}$", "Giảm khả năng khử $\\text{H}_2\text{O}_2$, dễ bị tan máu", "Giảm tổng hợp Acid béo", "Tăng sản xuất $\\text{ATP}$"],
+            c: 1,
+            exp: "Thiếu $\\text{NADPH}$ làm giảm khả năng bảo vệ hồng cầu khỏi các chất oxy hóa, dẫn đến tan máu.",
+            color: 1
+        },
+        // --- CÁC PHẢN ỨNG TỔNG HỢP & PHỤ (10 câu) ---
+        {
+            q: "Phản ứng nào sau đây KHÔNG thuộc con đường đường phân?",
+            a: ["Phosphoryl hóa Glucose", "Oxy hóa Glyceraldehyd-3-phosphat", "Khử Acid Pyruvic thành Acid Lactic", "Oxy hóa Pyruvat thành Acetyl $\\text{CoA}$"],
+            c: 3,
+            exp: "Phản ứng oxy hóa Pyruvat thành Acetyl $\\text{CoA}$ là phản ứng liên kết, không thuộc đường phân.",
+            color: 1
+        },
+        {
+            q: "Quá trình Tân tạo đường (Gluconeogenesis) xảy ra chủ yếu ở cơ quan nào?",
+            a: ["Não", "Hồng cầu", "Gan", "Mô mỡ"],
+            c: 2,
+            exp: "Tân tạo đường xảy ra chủ yếu ở Gan (và một phần ở vỏ Thận).",
+            color: 1
+        },
+        {
+            q: "Phân tử hoạt hóa $\\text{UDP}$-Glucose còn cần cho sự tổng hợp chất nào khác ngoài Glycogen?",
+            a: ["Cholesterol", "Proteoglycan", "Acid Lactic", "Hemoglobin"],
+            c: 1,
+            exp: " $\\text{UDP}$-Glucose là tiền chất cho tổng hợp Proteoglycan (chứa Glucuronic acid).",
+            color: 1
+        },
+        {
+            q: "Sản phẩm Ribose-5-phosphat của con đường Pentose Phosphat được dùng cho việc tổng hợp chất nào?",
+            a: ["Acid béo", "Steroid", "Acid Nucleic ( $\\text{DNA/RNA}$)", "Cholesterol"],
+            c: 2,
+            exp: "Ribose-5-phosphat là thành phần cấu tạo nên $\\text{DNA}$ và $\\text{RNA}$.",
+            color: 1
+        },
+        {
+            q: "Enzym $\\text{UDPG}$ dehydrogenase xúc tác phản ứng chuyển $\\text{UDP}$-Glucose thành chất nào trong con đường Uronic?",
+            a: ["Glucuronic acid", "Glucuronat", "UDP-Glucuronic acid", "Glucuronic $\\text{lactone}$"],
+            c: 2,
+            exp: "Enzym này xúc tác tạo $\\text{UDP}$-Glucuronic acid.",
+            color: 1
+        },
+        {
+            q: "Vai trò sinh lý quan trọng của Glucuronic acid là gì?",
+            a: ["Tham gia cấu tạo màng tế bào", "Giải độc (liên hợp) các chất nội, ngoại sinh", "Cung cấp năng lượng trực tiếp cho tế bào", "Tổng hợp Hormone Steroid"],
+            c: 1,
+            exp: "Glucuronic acid có vai trò giải độc thông qua phản ứng liên hợp.",
+            color: 1
+        },
+        {
+            q: "Acid Lactic từ cơ được vận chuyển đến Gan để tạo Glucose theo chu trình nào?",
+            a: ["Chu trình Citrat", "Chu trình Ure", "Chu trình Cori", "Chu trình HMP"],
+            c: 2,
+            exp: "Chu trình Cori (Chu trình Glucose-Lactat) là sự luân chuyển Acid Lactic từ cơ về Gan để tạo Glucose.",
+            color: 1
+        },
+        {
+            q: "Con đường Hexose diphosphat còn được gọi là gì?",
+            a: ["Chu trình Krebs", "Con đường Embden-Meyerhof (Đường phân)", "Con đường Pentose Phosphat", "Con đường Uronic"],
+            c: 1,
+            exp: "Con đường Hexose diphosphat chính là con đường Đường phân (Glycolysis) hay Embden-Meyerhof.",
+            color: 1
+        },
+        {
+            q: "Sự điều hòa hoạt động của enzym Glycogen Phosphorylase trong thoái hóa Glycogen là nhờ quá trình nào?",
+            a: ["Thủy phân", "Phosphoryl hóa và Dephosphoryl hóa", "Khử oxy", "Cộng $\\text{ADP}$"],
+            c: 1,
+            exp: "Hoạt động của Glycogen Phosphorylase được điều hòa bằng Phosphoryl hóa và Dephosphoryl hóa (nhờ hormone).",
+            color: 1
+        },
+        {
+            q: "Khi nồng độ Glucose máu tăng, hormon Insulin tác dụng lên quá trình nào?",
+            a: ["Kích thích thoái hóa Glycogen", "Ức chế tổng hợp Glycogen", "Kích thích tổng hợp Glycogen", "Kích thích tân tạo đường"],
+            c: 2,
+            exp: "Insulin kích thích quá trình tổng hợp Glycogen (Glycogenesis).",
+            color: 1
+        }
+    ];
+
+    // --- CÁC HÀM XỬ LÝ QUIZ (Đảm bảo tính ổn định) ---
+
+    // Hàm khởi tạo và hiển thị câu hỏi
+    function renderQuiz() {
+        try {
+            const form = document.getElementById('quizForm');
+            if (!form) return;
+            form.innerHTML = ''; 
+            
+            // Xáo trộn thứ tự câu hỏi
+            const shuffledData = [...quizData].map((item, index) => ({...item, originalIndex: index})).sort(() => Math.random() - 0.5);
+
+            shuffledData.forEach((item, index) => {
+                const qNum = index + 1;
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.setAttribute('data-original-index', item.originalIndex); // Lưu chỉ số gốc để chấm điểm chính xác
+
+                const levelText = document.createElement('div');
+                levelText.className = `question-level`;
+                levelText.textContent = `[Mức độ: Nhận biết]`;
+                card.appendChild(levelText);
+
+                const questionText = document.createElement('div');
+                questionText.className = 'question-text';
+                questionText.textContent = `Câu ${qNum}: ${item.q}`;
+                card.appendChild(questionText);
+
+                const optionsDiv = document.createElement('div');
+                optionsDiv.className = 'options';
+                optionsDiv.id = `options-${qNum}`;
+                
+                if (Array.isArray(item.a)) {
+                    item.a.forEach((option, i) => {
+                        const label = document.createElement('label');
+                        const input = document.createElement('input');
+                        input.type = 'radio';
+                        input.name = `q${qNum}`;
+                        input.value = i;
+                        
+                        label.appendChild(input);
+                        label.appendChild(document.createTextNode(` ${String.fromCharCode(65 + i)}. ${option}`)); 
+                        optionsDiv.appendChild(label);
+                    });
+                } 
+                card.appendChild(optionsDiv);
+
+                const explanationDiv = document.createElement('div');
+                explanationDiv.className = 'explanation';
+                explanationDiv.id = `explanation-${qNum}`;
+                const strongEl = document.createElement('strong');
+                strongEl.textContent = 'Giải thích: ';
+                explanationDiv.appendChild(strongEl);
+                explanationDiv.appendChild(document.createTextNode(item.exp || 'Không có giải thích.'));
+                card.appendChild(explanationDiv);
+
+                form.appendChild(card);
+            });
+        } catch (error) {
+            const form = document.getElementById('quizForm');
+            if(form) form.innerHTML = "<p style='color:red;'>Đã xảy ra lỗi khi tải câu hỏi. Vui lòng kiểm tra console (F12).</p>";
+        }
+    }
+
+    // Hàm chấm điểm
+    function scoreQuiz() {
+         try {
+            const resultDiv = document.getElementById('result');
+            const form = document.getElementById('quizForm');
+            if (!form || !resultDiv) return;
+            let score = 0;
+            const totalQuestions = quizData.length;
+
+            const renderedQuestions = form.querySelectorAll('.question-card');
+            
+            renderedQuestions.forEach((card, index) => {
+                const qNum = index + 1;
+                const originalIndex = parseInt(card.getAttribute('data-original-index'));
+                const item = quizData[originalIndex]; // Lấy câu hỏi từ data gốc
+
+                const nameAttribute = `q${qNum}`;
+                const selectedOption = form.querySelector(`input[name="${nameAttribute}"]:checked`);
+                
+                const explanationDiv = card.querySelector('.explanation');
+                const optionsDiv = card.querySelector('.options');
+                
+                if (!item || !explanationDiv || !optionsDiv) return;
+
+                card.classList.remove('incorrect-card', 'correct-card');
+                optionsDiv.querySelectorAll('label').forEach(label => {
+                    label.classList.remove('selected-correct', 'selected-incorrect', 'unselected-correct');
+                });
+
+                const correctLabelElement = optionsDiv.querySelector(`input[name="${nameAttribute}"][value="${item.c}"]`);
+                if (!correctLabelElement) return;
+                const correctLabel = correctLabelElement.closest('label');
+                if (!correctLabel) return;
+                
+                if (selectedOption) {
+                    const selectedValue = parseInt(selectedOption.value);
+                    const selectedLabel = selectedOption.closest('label');
+                    if (!selectedLabel) return;
+
+                    if (selectedValue === item.c) {
+                        score++;
+                        card.classList.add('correct-card');
+                        selectedLabel.classList.add('selected-correct');
+                    } else {
+                        card.classList.add('incorrect-card');
+                        selectedLabel.classList.add('selected-incorrect');
+                        correctLabel.classList.add('unselected-correct'); 
+                    }
+                } else {
+                    card.classList.add('incorrect-card');
+                    correctLabel.classList.add('unselected-correct'); 
+                }
+                
+                explanationDiv.style.display = 'block'; 
+            });
+
+            resultDiv.style.display = 'block';
+            const scorePercentage = totalQuestions > 0 ? (score / totalQuestions) * 100 : 0;
+            resultDiv.style.backgroundColor = scorePercentage >= 70 ? '#d4edda' : '#f8d7da';
+            resultDiv.style.color = scorePercentage >= 70 ? '#155724' : '#721c24';
+            resultDiv.innerHTML = `
+                <h2>Kết Quả Tổng Hợp:</h2>
+                <p>Bạn đã trả lời đúng <strong>${score}/${totalQuestions}</strong> câu.</p>
+                <p>Tỷ lệ: <strong>${scorePercentage.toFixed(2)}%</strong></p>
+            `;
+
+            resultDiv.scrollIntoView({ behavior: 'smooth' });
+        } catch(error) {
+             const resultDiv = document.getElementById('result');
+             if (resultDiv) {
+                 resultDiv.style.display = 'block';
+                 resultDiv.innerHTML = "<p style='color:red;'>Đã xảy ra lỗi khi chấm điểm. Vui lòng kiểm tra console (F12).</p>";
+             }
+        }
+    }
+
+    // Hàm làm lại bài
+    function resetQuiz() {
+         try {
+            const form = document.getElementById('quizForm');
+             if (form) form.reset();
+            const resultDiv = document.getElementById('result');
+             if (resultDiv) resultDiv.style.display = 'none';
+            
+            document.querySelectorAll('.question-card').forEach(card => {
+                card.classList.remove('incorrect-card', 'correct-card');
+            });
+            document.querySelectorAll('.options label').forEach(label => {
+                label.classList.remove('selected-correct', 'selected-incorrect', 'unselected-correct');
+            });
+            document.querySelectorAll('.explanation').forEach(exp => {
+                exp.style.display = 'none';
+            });
+
+            // Tải lại quiz để có thứ tự câu hỏi mới
+            renderQuiz();
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (error) {
+            console.error("Error during resetQuiz:", error);
+        }
+    }
+
+    // Sử dụng DOMContentLoaded để đảm bảo HTML sẵn sàng
+    document.addEventListener('DOMContentLoaded', renderQuiz);
+
+</script>
+
+</body>
+</html>
